@@ -1,7 +1,7 @@
 name = "art_painter"
 description = "시안이나 명세의 시각 요구에 맞춰 시각 결과물을 구현·수정하고 자기 결과를 직접 대조해 부모에게 반환하는 역할"
-model = "gpt-6.2-astra"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

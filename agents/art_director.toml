@@ -1,7 +1,7 @@
 name = "art_director"
 description = "참조와 실제 시각 결과를 직접 보고 대조해 실질적 품질 문제를 판정하고 아트 방향을 자문하는 역할"
-model = "gpt-6.2-astra"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """
