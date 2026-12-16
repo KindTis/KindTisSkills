@@ -121,11 +121,11 @@ goal 완료 전에는 입력/환경 문제를 해결하고 동일 manifest·원�
 
 ## 설치·전환·롤백
 
-저장소의 `install_goal_report.py`는 패키지를 버전 단위로 설치하고 단일 설정을 이전합니다. 같은 버전의 다른 바이트는 덮어쓰지 않습니다. 수정 배포는 plugin.json 버전을 올립니다. 이어 `codex plugin add goal-report@kindtis-skills --json`으로 등록합니다. 실행 중인 세션의 새 hook 반영과 신뢰 검토는 별개이며 기존 세션을 임의로 재시작하지 않습니다.
+마켓에서 `codex plugin marketplace upgrade kindtis-skills` 후 `codex plugin add goal-report@kindtis-skills --json`을 실행한다. 스킬은 자체 패키지의 runtime/reportctl.py를 직접 사용한다. Windows hook은 플러그인 내부 경로를 사용한다. hook 신뢰 검토와 기존 세션 반영은 별개다.
 
-보고서 형식이나 버전만 갱신하고 기존 전역 지침을 보존할 때는 `install_goal_report.py --preserve-instructions`를 사용합니다. 이 옵션은 전역 `AGENTS.md`의 쓰기만 건너뛰며 패키지 스킬·설정·호환 진입점·등록 정보는 정상 갱신합니다. 옵션을 생략한 기존 설치 동작은 유지합니다.
+전역 호환 명령이 필요한 PC에서는 기존 설정을 유지한 채 KindTisSkills 루트에서 `python scripts/check_installation.py --repair-report`를 실행한다. 호환 실행기는 Codex CLI에서 활성 설치본을 확인하며 settings.json의 package_root는 이전 도구를 위한 호환 정보로만 갱신한다. 과거 installation.json과 installation-checks.json은 당시 기록이다. 활성 설치가 없거나 중복이면 실행을 중단한다. 롤백 시에도 승인된 버전의 설치와 활성화를 확인하고 같은 검사로 대조한다. 보고서 저장소·인증·알림 기록은 유지한다.
 
-옛 reportctl/스킬/REPORTING 경로는 호환 참조만 남기고 중복 구현은 보관 백업으로 이동합니다. 현재 설정은 settings.json에만 있습니다. `enabled=false`로 보고서 생산·hook을 비활성화해도 일반 goal 알림은 유지됩니다. 되돌릴 때 설치 backup 기록을 사용하며 보고서 저장소와 알림 중복 기록은 삭제하거나 과거 값으로 덮어쓰지 않습니다. Worker 삭제·이름 변경·Access 정책 변경은 하지 않습니다.
+현재 설정은 settings.json에만 있습니다. `enabled=false`로 보고서 생산·hook을 비활성화해도 일반 goal 알림은 유지됩니다. 되돌릴 때 기존 백업이 있으면 대조하며 보고서 저장소와 알림 중복 기록은 삭제하거나 과거 값으로 덮어쓰지 않습니다. Worker 삭제·이름 변경·Access 정책 변경은 하지 않습니다.
 
 ## 프로젝트 분류와 로컬 이전
 

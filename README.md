@@ -10,10 +10,10 @@
 | [AGENTS.md](AGENTS.md) | 전역 작업 지침 전체 사본 | 재작성 소스·전역 적용 별도 |
 | [agents](agents) | Codex 커스텀 역할 설정(Planner·Architect·두 Reviewer·Implementer·Tester·Advisor·Art Director·Art Painter) | — |
 | [archive](archive) | 플러그인에서 분리한 과거 기록(설치 대상 아님) | — |
-| [plugins/goal-report](plugins/goal-report) | 구현 완료 보고서 스킬, 실행 코드, hook, 예시, 글꼴 | 1.4.10 |
-| [plugins/improve](plugins/improve) | 명세 작성·검토·개선 및 확정 명세 기반 계획·구현 스킬, 참조 문서, 테스트 자료 | 4.1.0 |
-| [plugins/jira](plugins/jira) | Jira 자연어 요청 진입점과 에픽·명세·개발·상태 관리 절차 | 3.1.0 |
-| [plugins/wiki](plugins/wiki) | 프로젝트 위키 구축·편집·업그레이드와 Jira 발행·실행 | 1.0.0 |
+| [plugins/goal-report](plugins/goal-report) | 구현 완료 보고서 스킬, 실행 코드, hook, 예시, 글꼴 | 1.4.11 |
+| [plugins/improve](plugins/improve) | 명세 작성·검토·개선 및 확정 명세 기반 계획·구현 스킬, 참조 문서, 테스트 자료 | 4.1.1 |
+| [plugins/jira](plugins/jira) | Jira 자연어 요청 진입점과 에픽·명세·개발·상태 관리 절차 | 3.1.1 |
+| [plugins/wiki](plugins/wiki) | 프로젝트 위키 구축·편집·업그레이드와 Jira 발행·실행 | 1.0.1 |
 
 ## 위키 사용
 
@@ -68,11 +68,17 @@ GitHub에 반영하기 전에는 이 저장소 루트에서 `codex plugin market
 
 ### 재작성 계약과 전역 전환
 
-이번 소스 묶음은 improve 4.1.0, jira 3.1.0과 함께 수정된 AGENTS.md·역할 설정입니다. 명세·계획·코드·시각 결과의 반복 개선, 범위 확인·지적 해소·증거에 따른 종료는 [리뷰 계약](plugins/improve/references/review-contract.md)을 따릅니다. 시각 생성·변경 검수 지시는 필수로 적용하고, 불합격은 실질적 영향으로 판단합니다. 스킬은 작업의 반복 개선과 인계를 담당하며 별도의 실행 관리 절차를 포함하지 않습니다.
+이번 소스 묶음은 improve 4.1.1, jira 3.1.1과 함께 수정된 AGENTS.md·역할 설정입니다. 명세·계획·코드·시각 결과의 반복 개선, 범위 확인·지적 해소·증거에 따른 종료는 [리뷰 계약](plugins/improve/references/review-contract.md)을 따릅니다. 시각 생성·변경 검수 지시는 필수로 적용하고, 불합격은 실질적 영향으로 판단합니다. 스킬은 작업의 반복 개선과 인계를 담당하며 별도의 실행 관리 절차를 포함하지 않습니다.
 
 유지하는 역할 8개의 식별자와 모델·추론·샌드박스 설정은 유지하되 `art_director`는 실행 화면을 직접 보도록 `workspace-write`로 바꾸고, 시각 구현 역할 `art_painter`를 추가합니다. 저장소 수정만으로 전역 역할·지침·설치 캐시가 갱신되지는 않습니다. 전역 적용을 요청받으면 기존 작업과 전환 시점을 확인하고 관련 플러그인·역할·전역 지침을 함께 맞춥니다. 설치 캐시를 직접 편집하거나 Git 마켓플레이스를 로컬 등록으로 바꾸지 않습니다. 새 세션에서 소스와 설치본·역할 계약을 대조하고 실제 호출을 확인하며 기존 세션의 자동 갱신을 가정하지 않습니다.
 
 일부만 전환된 상태에서 새 계약의 작업을 시작하지 않습니다. 필요하면 전환 전 소스로 맞추며 소스 검증과 설치·실제 실행 검증을 구분해 보고합니다.
+
+## 설치 검사와 전역 동기화
+
+Python 3.11 이상에서 마켓 갱신과 대상 플러그인 설치 뒤 저장소 루트에서 `python scripts/check_installation.py`를 실행한다. 원본과 Git 마켓 revision, 활성 설치본 파일·버전, 역할과 전역 지침, 설정된 Python의 보고서 실행기 둘과 임시 위키 생성·재실행을 확인한다. 기본 검사는 사용자 설정을 변경하지 않는다. 이 저장소의 전체 설치가 기준이므로 선택 설치로 생략한 패키지도 누락으로 표시된다.
+
+`--sync-agents`는 없는 역할과 확인된 이전 원본을 동기화한다. `--repair-report`는 알려진 이전 호환 실행기를 갱신하고 기존 settings.json에서 package_root만 맞춘다. 함께 사용해도 된다. 사용자 수정과 미확인 버전은 차이 확인 후 병합한다. 전역 AGENTS.md·마켓 등록·hook 신뢰·인증·게시 설정을 자동 변경하지 않는다. 실행 중인 역할에 새 지침이 소급 적용된다고 가정하지 않는다.
 
 ## 플러그인 추가와 갱신
 
