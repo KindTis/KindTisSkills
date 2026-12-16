@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "wiki",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "프로젝트 위키 초기화·편집·도구 갱신, 위키 작업의 Jira 발행과 에픽 실행을 지원한다."
 }
