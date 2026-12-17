@@ -1,5 +1,5 @@
 """Shared helpers for read-only background inspections."""
-import argparse
+from functools import cache
 import hashlib
 import json
 from pathlib import Path
@@ -19,12 +19,15 @@ def arguments(parser):
     return args
 
 
-def report(path, **fields):
-    source = Path(bpy.data.filepath)
-    scene = bpy.context.scene
+@cache
+def source_hash(source):
     with source.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    data = dict(source=source.name, sha256=digest,
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def report(path, **fields):
+    scene = bpy.context.scene
+    data = dict(source=Path(bpy.data.filepath).name, sha256=source_hash(Path(bpy.data.filepath)),
                 scene=scene.name, frame=scene.frame_current, blender=bpy.app.version_string,
                 units=scene.unit_settings.system, scale_length=scene.unit_settings.scale_length, **fields)
     path.parent.mkdir(parents=True, exist_ok=True)

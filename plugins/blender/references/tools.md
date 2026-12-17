@@ -2,7 +2,7 @@
 
 프로젝트의 기존 검증이 충분하면 재사용한다. 아래 도구는 Blender 5.2 백그라운드에서 저장본의 현재 장면·뷰 레이어·프레임을 읽고 별도 결과만 쓴다. 새 출력 경로를 지정한다. 프로젝트별 축·단위·구도와 대상 이름은 호출자가 정한다. 전체 JSON이나 이미지를 매번 전송하지 말고 필요한 결과와 원본 위치를 전달한다.
 
-## 실행 예시
+## 한 저장본에서 검사와 촬영 묶기
 
 PowerShell에서 플러그인 루트를 기준으로 실행한다. 설치본의 modeling/SKILL.md에서 스크립트 디렉터리는 `../../scripts`이다. Blender 경로와 파일명, 좌표, 단위는 실제 대상에 맞춘다. 각 명령의 종료 코드와 결과 파일을 확인한다.
 
@@ -10,13 +10,27 @@ PowerShell에서 플러그인 루트를 기준으로 실행한다. 설치본의 
 $s = (Resolve-Path ./scripts).Path
 $run = @('-b','--factory-startup','--disable-autoexec')
 $check = @('--python-exit-code','1','-P')
+$rig = @('--target','0','0','0','--scale','4','--up','0','0','1','--size','1024','768')
+$checks = @('--mesh','--contact','Base','Cap','0.001')
+& blender @run prior.blend @check "$s/review_bundle.py" -- @checks @rig --view side 1 0 0 --view detail 1 -1 1 --out prior
+if ($LASTEXITCODE) { throw '이전 검사 실패' }
+& blender @run current.blend @check "$s/review_bundle.py" -- @checks @rig --view detail 1 -1 1 --previous prior --out current
+```
+
+[review_bundle.py](../scripts/review_bundle.py)는 다음 선택 항목만 실행한다. 단독 검사도 가능하다. 종료 코드 0과 새 summary.json이 모두 있어야 실행이 완료된 것이다. 품질 판정은 별도로 한다.
+
+- `--mesh` 또는 `--objects 이름 …`으로 전체 또는 일부 객체를 검사한다. 같은 선택 범위의 이전 묶음을 `--previous 폴더`로 주면 이름별 추가·삭제, 평가된 로컬 정점·연결 구조, 월드 변환, 소속 컬렉션과 객체 렌더 숨김 변경을 changes.json에 남긴다. 이름 변경은 삭제와 추가로 기록한다. 동일한 장면·단위·프레임·뷰 레이어에서 비교한다. 재질·법선·가려짐 등 목록 밖의 변경은 따로 확인한다.
+- `--contact 이름A 이름B 허용치`는 쌍마다 반복한다. contacts.json은 실제 표본 결과이며 changes.json의 related_pairs는 지정된 쌍 중 변경 객체가 속한 항목이다. 인접 관계 전체를 추론하지 않는다.
+- `--view`와 중심·크기를 주면 views/의 원본 PNG와 sheet.png를 생성한다. 단독 모음은 시점 입력 순으로 왼쪽 위부터 읽는다. 이전 묶음 지정 시 같은 시점의 이전·현재를 행마다 배치하고 원본 크기 비교용 compare.html도 만든다. 이전에도 요청한 검사·시점의 자료가 있어야 한다.
+- `--reference 시점명 사진경로`로 선택한 행에만 참조 열을 채울 수 있다. 열 순서는 참조·이전·현재 중 지정한 순서이며 summary.json의 grid에 기록한다. `--tile 384`는 모음 칸 크기다. 참조는 자동 정합되지 않는다. 모음에서 판별하기 어려운 세부는 원본을 열어 확인한다.
+
+## 기존 도구 단독 실행
+
+```powershell
 & blender @run current.blend @check "$s/inspect_mesh.py" -- --out mesh.json
 & blender @run current.blend @check "$s/check_contact.py" -- --objects Base Cap --tolerance 0.001 --out contact.json
-
-$rig = @('--target','0','0','0','--scale','4','--up','0','0','1','--size','1024','768')
-& blender @run prior.blend @check "$s/render_views.py" -- @rig --view side 1 0 0 --view detail 1 -1 1 --out prior
-& blender @run current.blend @check "$s/render_views.py" -- @rig --view detail 1 -1 1 --out current
-python -B "$s/compare_views.py" prior current --out compare.html
+& blender @run current.blend @check "$s/render_views.py" -- @rig --view detail 1 -1 1 --out detail
+python -B "$s/compare_views.py" prior/views detail --out compare.html
 ```
 
 ## 결과 해석
