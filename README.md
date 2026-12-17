@@ -11,14 +11,14 @@
 | [agents](agents) | Codex 커스텀 역할 설정(Planner·Architect·두 Reviewer·Implementer·Tester·Advisor·Art Director·Art Painter) | — |
 | [archive](archive) | 플러그인에서 분리한 과거 기록(설치 대상 아님) | — |
 | [plugins/goal-report](plugins/goal-report) | 구현 완료 보고서 스킬, 실행 코드, hook, 예시, 글꼴 | 1.4.11 |
-| [plugins/improve](plugins/improve) | 명세 작성·검토·개선 및 확정 명세 기반 계획·구현 스킬, 참조 문서, 테스트 자료 | 4.4.0 |
+| [plugins/improve](plugins/improve) | 명세 작성·검토·개선 및 확정 명세 기반 계획·구현 스킬, 참조 문서, 테스트 자료 | 4.5.0 |
 | [plugins/jira](plugins/jira) | Jira 자연어 요청 진입점과 에픽·명세·개발·상태 관리 절차 | 3.3.0 |
 | [plugins/wiki](plugins/wiki) | 프로젝트 위키 구축·편집·업그레이드와 Jira 발행·실행 | 1.2.0 |
-| [plugins/blender](plugins/blender) | Blender Python 조형·검수, 리깅, 애니메이션, 최적화와 내보내기 | 1.2.1 |
+| [plugins/blender](plugins/blender) | Blender Python 조형·검수, 리깅, 애니메이션, 최적화와 내보내기 | 1.3.0 |
 
 ## Blender 사용
 
-신규 조형과 기존 모델 수정에는 `$blender:modeling`을 쓴다. 신규 모델은 백그라운드 Python으로 제작하고 열린 장면을 조사하거나 부분 수정할 때는 MCP도 사용한다. 프로젝트의 스타일과 엔진 규격을 우선한다. 리그, 동작, 게임용 파생본, 파일 출력 작업은 각각 `$blender:rigging`, `$blender:animation`, `$blender:optimization`, `$blender:export`로 시작할 수 있다. Art Painter가 시각 설계·제작·통합을 맡고 Art Director가 독립적으로 판정한다. [공통 도구](plugins/blender/references/tools.md)로 메시와 접촉을 검사하고 지정 시점·영역의 무채색 렌더를 비교할 수 있다.
+신규 조형과 기존 모델 수정에는 `$blender:modeling`을 쓴다. 신규 모델은 백그라운드 Python으로 제작하고 열린 장면을 조사하거나 부분 수정할 때는 MCP도 사용한다. 프로젝트의 스타일과 엔진 규격을 우선한다. 리그, 동작, 게임용 파생본, 파일 출력 작업은 각각 `$blender:rigging`, `$blender:animation`, `$blender:optimization`, `$blender:export`로 시작할 수 있다. Art Painter가 시각 설계·제작·통합을 맡고 Art Director가 독립적으로 판정한다. [공통 도구](plugins/blender/references/tools.md)로 메시·접촉 검사와 지정 시점 렌더를 한 번에 실행하고 변경된 객체와 전후 비교 모음을 확인할 수 있다.
 
 ## 위키 사용
 
@@ -74,7 +74,7 @@ GitHub에 반영하기 전에는 이 저장소 루트에서 `codex plugin market
 
 ### 재작성 계약과 전역 전환
 
-이번 소스 묶음은 improve 4.4.0, jira 3.3.0과 함께 수정된 AGENTS.md·역할 설정입니다. 명세·계획·코드·시각 결과의 반복 개선, 범위 확인·지적 해소·증거에 따른 종료는 [리뷰 계약](plugins/improve/references/review-contract.md)을 따릅니다. 시각 생성·변경 검수 지시는 필수로 적용하고, 불합격은 실질적 영향으로 판단합니다. 스킬은 작업의 반복 개선과 인계를 담당하며 별도의 실행 관리 절차를 포함하지 않습니다.
+이번 소스 묶음은 improve 4.5.0, jira 3.3.0과 함께 수정된 AGENTS.md·역할 설정입니다. 명세·계획·코드·시각 결과의 반복 개선, 범위 확인·지적 해소·증거에 따른 종료는 [리뷰 계약](plugins/improve/references/review-contract.md)을 따릅니다. 시각 생성·변경 검수 지시는 필수로 적용하고, 불합격은 실질적 영향으로 판단합니다. 스킬은 작업의 반복 개선과 인계를 담당하며 별도의 실행 관리 절차를 포함하지 않습니다.
 
 유지하는 역할 8개의 식별자와 모델·추론·샌드박스 설정은 유지하되 `art_director`는 실행 화면을 직접 보도록 `workspace-write`로 바꾸고, 시각 구현 역할 `art_painter`를 추가합니다. 저장소 수정만으로 전역 역할·지침·설치 캐시가 갱신되지는 않습니다. 전역 적용을 요청받으면 기존 작업과 전환 시점을 확인하고 관련 플러그인·역할·전역 지침을 함께 맞춥니다. 설치 캐시를 직접 편집하거나 Git 마켓플레이스를 로컬 등록으로 바꾸지 않습니다. 새 세션에서 소스와 설치본·역할 계약을 대조하고 실제 호출을 확인하며 기존 세션의 자동 갱신을 가정하지 않습니다.
 
