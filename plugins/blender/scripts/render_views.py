@@ -118,6 +118,8 @@ for name, basis in frames.items():
     r.filepath = str(path)
     bpy.ops.render.render(write_still=True, layer=layer.name)
     images[name] = dict(basis=[list(row) for row in basis], sha256=hashlib.sha256(path.read_bytes()).hexdigest())
-report(args.out / "views.json", rig=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+# Git checkouts and plugin installations can use different line endings.
+rig_source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
+report(args.out / "views.json", rig=hashlib.sha256(rig_source).hexdigest(),
        target=args.target, scale=args.scale, size=args.size, crop=args.crop, samples=args.samples,
        layer=layer.name, images=images)
