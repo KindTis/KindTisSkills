@@ -14,6 +14,11 @@
 | [plugins/improve](plugins/improve) | 명세 작성·검토·개선 및 확정 명세 기반 계획·구현 스킬, 참조 문서, 테스트 자료 | 4.2.0 |
 | [plugins/jira](plugins/jira) | Jira 자연어 요청 진입점과 에픽·명세·개발·상태 관리 절차 | 3.2.0 |
 | [plugins/wiki](plugins/wiki) | 프로젝트 위키 구축·편집·업그레이드와 Jira 발행·실행 | 1.1.0 |
+| [plugins/blender](plugins/blender) | Blender Python 조형·검수, 리깅, 애니메이션, 최적화와 내보내기 | 1.0.0 |
+
+## Blender 사용
+
+신규 조형과 기존 모델 수정에는 `$blender:modeling`을 쓴다. 신규 모델은 백그라운드 Python으로 제작하고 열린 장면을 조사하거나 부분 수정할 때는 MCP도 사용한다. 프로젝트의 스타일과 엔진 규격을 우선한다. 리그, 동작, 게임용 파생본, 파일 출력 작업은 각각 `$blender:rigging`, `$blender:animation`, `$blender:optimization`, `$blender:export`로 시작할 수 있다. Art Painter는 직접 렌더를 대조하고 Art Director는 실제 결과를 독립적으로 검수한다.
 
 ## 위키 사용
 
@@ -30,13 +35,14 @@ codex plugin marketplace add https://github.com/KindTis/KindTisSkills.git --ref 
 codex plugin list --marketplace kindtis-skills --available --json
 ```
 
-목록에서 원하는 플러그인을 고른 뒤 해당 설치 명령을 실행합니다. 마켓플레이스를 등록하는 것만으로 네 플러그인이 모두 설치되지는 않습니다.
+마켓플레이스 등록 후 목록에서 필요한 플러그인의 설치 명령을 실행합니다.
 
 ```powershell
 codex plugin add goal-report@kindtis-skills
 codex plugin add improve@kindtis-skills
 codex plugin add jira@kindtis-skills
 codex plugin add wiki@kindtis-skills
+codex plugin add blender@kindtis-skills
 ```
 
 jira의 새 명세 작성·개선은 improve의 spec을 사용하며, 사용 가능한 brainstorming은 요구 구체화 보조로만 씁니다. Planner가 문안을 작성하고 두 Reviewer가 독립 검토하며 실제 실행 주 에이전트가 저장·승인 소통을 조정합니다. 확정 명세 구현은 `jira:work → improve:implement → 필요한 역할`로 연결합니다. 구조 계획은 Architect에게 한 번 위임하며, 별도 구조 선택이 없는 단일 국소 작업은 부모가 짧은 계획을 작성할 수 있습니다. 완성 명세 발급·상태 작업에는 작성자를 추가하지 않습니다.

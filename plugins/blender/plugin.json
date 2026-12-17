@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "blender",
+  "version": "1.0.0",
+  "description": "Blender Python 중심의 3D 조형과 시각 검증, 리깅, 애니메이션, 게임용 최적화와 내보내기"
+}
