@@ -33,6 +33,8 @@ def compare(before, after, out, views=None):
             raise ValueError(f"Missing or invalid view: {name}")
         if a["images"][name]["basis"] != b["images"][name]["basis"]:
             raise ValueError(f"Different view directions: {name}")
+        if a["images"][name].get("settings") != b["images"][name].get("settings"):
+            raise ValueError(f"Different view settings: {name}")
         w1, left = panel(before, a, name, "이전")
         w2, right = panel(after, b, name, "수정")
         if w1 != w2:

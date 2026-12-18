@@ -8,7 +8,7 @@ import argparse
 from array import array
 import hashlib
 import bpy
-from mathutils import Vector
+import numpy as np
 
 
 def shape_digest(mesh):
@@ -28,21 +28,22 @@ def shape_digest(mesh):
 def inspect(name, graph):
     obj = bpy.context.view_layer.objects[name]
     with geometry(name, graph) as (mesh, world):
-        lo, hi = Vector((float("inf"),) * 3), Vector((-float("inf"),) * 3)
-        for vertex in mesh.vertices:
-            point = world @ vertex.co
-            for i in range(3):
-                lo[i] = min(lo[i], point[i])
-                hi[i] = max(hi[i], point[i])
-        uses = [0] * len(mesh.edges)
-        for loop in mesh.loops:
-            uses[loop.edge_index] += 1
+        bounds = None
+        if mesh.vertices:
+            coords = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+            mesh.vertices.foreach_get("co", coords)
+            matrix = np.asarray(world, dtype=np.float32)
+            points = coords.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
+            bounds = [points.min(axis=0).tolist(), points.max(axis=0).tolist()]
+        indices = np.empty(len(mesh.loops), dtype=np.int32)
+        mesh.loops.foreach_get("edge_index", indices)
+        uses = np.bincount(indices, minlength=len(mesh.edges))
         return dict(name=name, shape=shape_digest(mesh), transform=[list(row) for row in world],
                     collections=sorted(c.name for c in obj.users_collection), hide_render=obj.hide_render,
                     vertices=len(mesh.vertices), triangles=len(mesh.loop_triangles),
-                    bounds=[list(lo), list(hi)] if mesh.vertices else None,
-                    boundary_edges=uses.count(1), loose_edges=uses.count(0),
-                    multi_face_edges=sum(n > 2 for n in uses), mirrored=world.determinant() < 0)
+                    bounds=bounds, boundary_edges=int(np.count_nonzero(uses == 1)),
+                    loose_edges=int(np.count_nonzero(uses == 0)),
+                    multi_face_edges=int(np.count_nonzero(uses > 2)), mirrored=world.determinant() < 0)
 
 
 def inspect_objects(objects=None):

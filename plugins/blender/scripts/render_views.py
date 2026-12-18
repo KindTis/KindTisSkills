@@ -8,6 +8,8 @@ import argparse
 import hashlib
 from math import isfinite
 import re
+import json
+from copy import copy
 
 import bpy
 from mathutils import Matrix, Vector
@@ -49,9 +51,34 @@ def prepare(args):
     return frames
 
 
+def profiles(args):
+    views = json.loads(args.profile.read_text(encoding="utf-8"))["views"]
+    frames = {}
+    for view in views:
+        if set(view) - {"id", "target", "scale", "size", "up", "crop", "direction", "lighting"}:
+            raise ValueError(f"Unknown view option: {view}")
+        opt = copy(args)
+        for key in ("target", "scale", "size", "up", "crop"):
+            if key in view:
+                setattr(opt, key, view[key])
+        opt.lighting = view.get("lighting", "studio")
+        if opt.lighting not in ("studio", "rim") or len(opt.target) != 3 or len(opt.up) != 3 or len(view["direction"]) != 3:
+            raise ValueError("Invalid lighting or vector size")
+        if not all(type(i) is int for i in [*opt.size, *(opt.crop or [])]):
+            raise ValueError("Pixel dimensions must be integers")
+        opt.view = [[view["id"], *view["direction"]]]
+        (name, basis), = prepare(opt).items()
+        if name in frames:
+            raise ValueError(f"Duplicate view: {name}")
+        frames[name] = (basis, opt)
+    if not frames:
+        raise ValueError("Empty profile")
+    if args.only:
+        return {key.lower(): frames[key.lower()] for key in args.only}
+    return frames
+
+
 def render(args, frames):
-    width, height = args.size
-    x0, y0, x1, y1 = args.crop or (0, 0, width, height)
     args.out.mkdir(parents=True)
     scene = bpy.context.scene
     for obj in scene.objects:
@@ -62,12 +89,8 @@ def render(args, frames):
     r.use_compositing = r.use_sequencer = r.film_transparent = r.use_stamp = r.use_multiview = False
     r.use_persistent_data = True
     r.use_motion_blur = False
-    r.resolution_x, r.resolution_y = width, height
     r.resolution_percentage = 100
     r.pixel_aspect_x = r.pixel_aspect_y = 1
-    r.use_border = r.use_crop_to_border = bool(args.crop)
-    r.border_min_x, r.border_max_x = x0 / width, x1 / width
-    r.border_min_y, r.border_max_y = 1 - y1 / height, 1 - y0 / height
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGB"
     r.image_settings.color_depth = "8"
@@ -105,29 +128,39 @@ def render(args, frames):
 
     scene.camera = camera = add(bpy.data.cameras.new("Review"))
     camera.data.type = "ORTHO"
-    camera.data.ortho_scale = args.scale
-    camera.data.clip_start = max(.000001, args.scale * .001)
-    camera.data.clip_end = args.scale * 100
     lights = []
     for xyz, size, watts in [((-.8, .9, 1), .9, 32), ((1, .25, .7), 1, 8), ((.5, 1, -.8), .7, 50)]:
         lamp = add(bpy.data.lights.new("Review", "AREA"))
-        lamp.data.size = size * args.scale
-        lamp.data.energy = watts * args.scale ** 2
-        lights.append((lamp, Vector(xyz)))
+        lights.append((lamp, Vector(xyz), size, watts))
 
-    target = Vector(args.target)
     images = {}
-    for name, basis in frames.items():
-        camera.location = target + basis.col[2] * (4 * args.scale)
+    for name, frame in frames.items():
+        basis, opt = frame if isinstance(frame, tuple) else (frame, args)
+        lighting = getattr(opt, "lighting", "studio")
+        width, height = opt.size
+        x0, y0, x1, y1 = opt.crop or (0, 0, width, height)
+        r.resolution_x, r.resolution_y = width, height
+        r.use_border = r.use_crop_to_border = bool(opt.crop)
+        r.border_min_x, r.border_max_x = x0 / width, x1 / width
+        r.border_min_y, r.border_max_y = 1 - y1 / height, 1 - y0 / height
+        target = Vector(opt.target)
+        camera.data.ortho_scale = opt.scale
+        camera.data.clip_start = max(.000001, opt.scale * .001)
+        camera.data.clip_end = opt.scale * 100
+        camera.location = target + basis.col[2] * (4 * opt.scale)
         camera.rotation_euler = basis.to_euler()
-        for lamp, xyz in lights:
+        for lamp, xyz, size, watts in lights:
+            factor = (2 if xyz.z < 0 else .35) if lighting == "rim" else 1
+            lamp.data.size = size * opt.scale
+            lamp.data.energy = watts * opt.scale ** 2 * factor
             offset = basis @ xyz
-            lamp.location = target + offset * args.scale
+            lamp.location = target + offset * opt.scale
             lamp.rotation_euler = (-offset).to_track_quat("-Z", "Y").to_euler()
         path = args.out.resolve() / (name + ".png")
         r.filepath = str(path)
         bpy.ops.render.render(write_still=True, layer=layer.name)
-        images[name] = dict(basis=[list(row) for row in basis], sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        images[name] = dict(settings=dict(target=opt.target, scale=opt.scale, size=opt.size,
+                                           crop=opt.crop, lighting=lighting), basis=[list(row) for row in basis], sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     # Git checkouts and plugin installations can use different line endings.
     rig_source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
     report(args.out / "views.json", rig=hashlib.sha256(rig_source).hexdigest(),

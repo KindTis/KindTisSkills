@@ -14,7 +14,7 @@
 | [plugins/improve](plugins/improve) | 명세 작성·검토·개선 및 확정 명세 기반 계획·구현 스킬, 참조 문서, 테스트 자료 | 4.5.0 |
 | [plugins/jira](plugins/jira) | Jira 자연어 요청 진입점과 에픽·명세·개발·상태 관리 절차 | 3.3.0 |
 | [plugins/wiki](plugins/wiki) | 프로젝트 위키 구축·편집·업그레이드와 Jira 발행·실행 | 1.2.0 |
-| [plugins/blender](plugins/blender) | Blender Python 조형·검수, 리깅, 애니메이션, 최적화와 내보내기 | 1.3.0 |
+| [plugins/blender](plugins/blender) | Blender Python 조형·검수, 리깅, 애니메이션, 최적화와 내보내기 | 1.4.0 |
 
 ## Blender 사용
 
